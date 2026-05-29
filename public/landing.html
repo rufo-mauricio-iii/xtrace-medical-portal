@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MedMemory — Clinical memory, powered by XTrace</title>
+<meta name="description" content="MedMemory turns fragmented clinical notes into structured, time-aware patient memory with XTrace — so providers and patients get cited, role-aware answers across years of care." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-tint: #f6f8fc;
+    --bg-tint-2: #eef2f9;
+    --ink-deep: #0b1220;
+    --ink: #0f172a;
+    --muted: #475569;
+    --muted-2: #64748b;
+    --line: #e2e8f0;
+    --line-soft: #eef2f7;
+    --accent: #2563eb;
+    --accent-700: #1d4ed8;
+    --accent-light: #dbeafe;
+    --success: #16a34a;
+    --success-light: #dcfce7;
+    --warning: #d97706;
+    --warning-light: #fef3c7;
+    --danger: #dc2626;
+    --danger-light: #fee2e2;
+
+    --display: "Fraunces", Georgia, "Times New Roman", serif;
+    --body: "Geist", system-ui, -apple-system, sans-serif;
+    --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+    --maxw: 1180px;
+    --radius: 14px;
+    --radius-lg: 22px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-weight: 400;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3 { font-family: var(--display); font-weight: 500; letter-spacing: -0.01em; line-height: 1.06; margin: 0; }
+  p { margin: 0; }
+  a { color: inherit; }
+  ::selection { background: var(--accent); color: #fff; }
+
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 2.5rem); }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 22px; height: 1px;
+    background: var(--accent);
+    display: inline-block;
+    opacity: 0.6;
+  }
+
+  .lead { font-size: clamp(1.06rem, 1.6vw, 1.28rem); color: var(--muted); line-height: 1.62; }
+
+  /* ---------- Header ---------- */
+  header.site {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: saturate(1.4) blur(12px);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 0.7rem; font-weight: 600; font-size: 1.02rem; letter-spacing: -0.01em; }
+  .brand .pulse { color: var(--accent); display: block; }
+  .brand .by {
+    font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted-2); border-left: 1px solid var(--line); padding-left: 0.7rem; margin-left: 0.2rem;
+  }
+  .nav-links { display: flex; align-items: center; gap: 1.6rem; }
+  .nav-links a.navlink { font-size: 0.9rem; color: var(--muted); text-decoration: none; transition: color .15s; }
+  .nav-links a.navlink:hover { color: var(--ink); }
+  @media (max-width: 760px) { .nav-links .navlink { display: none; } }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-family: var(--body); font-weight: 500; font-size: 0.92rem;
+    padding: 0.6rem 1.05rem; border-radius: 10px; text-decoration: none;
+    border: 1px solid transparent; cursor: pointer; transition: transform .12s, background .15s, box-shadow .15s;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 1px 2px rgba(37,99,235,.25), 0 8px 24px -12px rgba(37,99,235,.5); }
+  .btn-primary:hover { background: var(--accent-700); transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn-ghost:hover { background: var(--bg-tint); }
+  .btn .arrow { transition: transform .15s; }
+  .btn:hover .arrow { transform: translateX(3px); }
+
+  a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px;
+  }
+
+  /* ---------- Section scaffolding ---------- */
+  section { padding: clamp(4.5rem, 9vw, 8rem) 0; }
+  .section-head { max-width: 720px; }
+  .section-head h2 { font-size: clamp(1.85rem, 3.4vw, 2.85rem); margin-top: 1rem; }
+  .section-head p { margin-top: 1.1rem; }
+  .band-tint { background: var(--bg-tint); border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); }
+
+  /* ---------- Hero ---------- */
+  .hero { padding-top: clamp(3.5rem, 7vw, 6rem); padding-bottom: clamp(3.5rem, 7vw, 6rem); }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  @media (max-width: 920px) { .hero-grid { grid-template-columns: 1fr; gap: 2.75rem; } }
+  .hero h1 { font-size: clamp(2.5rem, 5.6vw, 4.4rem); margin-top: 1.4rem; letter-spacing: -0.02em; }
+  .hero h1 em { font-style: italic; font-weight: 400; color: var(--accent); }
+  .hero .lead { margin-top: 1.5rem; max-width: 38ch; }
+  .hero-cta { margin-top: 2.1rem; display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  .hero-meta { margin-top: 2.2rem; display: flex; gap: 1.8rem; flex-wrap: wrap; }
+  .hero-meta .stat .n { font-family: var(--display); font-size: 1.7rem; font-weight: 600; line-height: 1; }
+  .hero-meta .stat .l { font-size: 0.8rem; color: var(--muted-2); margin-top: 0.35rem; }
+
+  /* live query card */
+  .qcard {
+    background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    box-shadow: 0 1px 0 rgba(15,23,42,.02), 0 30px 60px -30px rgba(15,23,42,.22);
+    overflow: hidden;
+  }
+  .qcard .qhead { display: flex; align-items: center; gap: 0.6rem; padding: 0.85rem 1.1rem; border-bottom: 1px solid var(--line-soft); background: var(--bg-tint); }
+  .qcard .qhead .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+  .qcard .qhead .dot.live { background: var(--success); }
+  .qcard .qhead .title { font-size: 0.82rem; color: var(--muted); font-family: var(--mono); letter-spacing: 0.02em; }
+  .qcard .qbody { padding: 1.2rem 1.25rem 1.4rem; }
+  .bubble { border-radius: 14px; padding: 0.8rem 1rem; font-size: 0.93rem; line-height: 1.55; }
+  .bubble.user { background: var(--accent); color: #fff; margin-left: 2.4rem; border-bottom-right-radius: 5px; }
+  .bubble.ai { background: var(--bg-tint); border: 1px solid var(--line-soft); margin-right: 1.2rem; margin-top: 0.8rem; border-bottom-left-radius: 5px; }
+  .bubble.ai .flag { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; color: var(--warning); }
+  .bubble.ai b { color: var(--ink); }
+  .src { margin-top: 0.85rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  .src .row { font-family: var(--mono); font-size: 0.72rem; color: var(--muted-2); display: flex; gap: 0.5rem; align-items: baseline; }
+  .src .row .pct { color: var(--accent); }
+  .src .row .cat { background: var(--accent-light); color: var(--accent-700); padding: 0.05rem 0.4rem; border-radius: 20px; font-size: 0.66rem; }
+
+  /* ---------- Problem ---------- */
+  .prob-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); margin-top: 3rem; align-items: start; }
+  @media (max-width: 880px) { .prob-grid { grid-template-columns: 1fr; } }
+  .prob-list { display: flex; flex-direction: column; gap: 1.15rem; }
+  .prob-item { display: flex; gap: 0.95rem; }
+  .prob-item .mk { flex: none; width: 26px; height: 26px; border-radius: 8px; background: var(--danger-light); color: var(--danger); display: grid; place-items: center; margin-top: 0.15rem; }
+  .prob-item h3 { font-family: var(--body); font-weight: 600; font-size: 1.02rem; letter-spacing: 0; }
+  .prob-item p { color: var(--muted); font-size: 0.95rem; margin-top: 0.2rem; }
+
+  .notes-stack { position: relative; }
+  .note-paper {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem;
+    font-family: var(--mono); font-size: 0.74rem; color: var(--muted); line-height: 1.7;
+    box-shadow: 0 12px 30px -22px rgba(15,23,42,.35);
+  }
+  .note-paper + .note-paper { margin-top: -0.65rem; }
+  .note-paper:nth-child(1) { transform: rotate(-1.4deg); }
+  .note-paper:nth-child(2) { transform: rotate(0.8deg); margin-left: 1.4rem; }
+  .note-paper:nth-child(3) { transform: rotate(-0.5deg); }
+  .note-paper .ph { color: var(--ink); font-weight: 500; }
+  .note-paper .buried { background: var(--warning-light); color: var(--warning); padding: 0 0.2rem; border-radius: 3px; }
+
+  /* ---------- Engine (deep band) ---------- */
+  .engine { background: var(--ink-deep); color: #e2e8f0; border: 0; }
+  .engine .eyebrow { color: #93b4fb; }
+  .engine .eyebrow::before { background: #93b4fb; }
+  .engine h2 { color: #fff; }
+  .engine .section-head p { color: #94a3b8; }
+  .pipeline { margin-top: 3.2rem; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; }
+  @media (max-width: 980px) { .pipeline { grid-template-columns: 1fr 1fr; gap: 1px; } }
+  @media (max-width: 560px) { .pipeline { grid-template-columns: 1fr; } }
+  .stage { position: relative; padding: 1.4rem 1.3rem 1.5rem; border: 1px solid rgba(148,163,184,.16); margin: -0.5px; background: rgba(255,255,255,.012); }
+  .stage .n { font-family: var(--mono); font-size: 0.72rem; color: #64748b; }
+  .stage h3 { font-family: var(--body); font-weight: 600; font-size: 1rem; color: #fff; margin-top: 0.55rem; letter-spacing: 0; }
+  .stage p { font-size: 0.86rem; color: #94a3b8; margin-top: 0.5rem; line-height: 1.55; }
+  .stage .api { display: inline-block; margin-top: 0.9rem; font-family: var(--mono); font-size: 0.71rem; color: #bfdbfe; background: rgba(37,99,235,.16); border: 1px solid rgba(59,130,246,.28); border-radius: 7px; padding: 0.28rem 0.5rem; word-break: break-word; }
+  .stage::after { content: "→"; position: absolute; right: -10px; top: 50%; transform: translateY(-50%); color: #475569; font-size: 1.1rem; z-index: 2; }
+  .stage:last-child::after { display: none; }
+  @media (max-width: 980px) { .stage::after { display: none; } }
+
+  .engine-note { margin-top: 2.4rem; display: flex; gap: 0.8rem; align-items: flex-start; font-size: 0.9rem; color: #94a3b8; max-width: 760px; }
+  .engine-note .badge { flex: none; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: #0b1220; background: #93b4fb; border-radius: 6px; padding: 0.2rem 0.5rem; margin-top: 0.1rem; }
+  .engine-note code { font-family: var(--mono); font-size: 0.82rem; color: #e2e8f0; }
+
+  /* ---------- Journey ---------- */
+  .role-toggle { margin-top: 2.4rem; display: inline-flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg); }
+  .role-toggle button { font-family: var(--body); font-size: 0.9rem; font-weight: 500; padding: 0.55rem 1.1rem; border: 0; background: transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; transition: background .15s, color .15s; }
+  .role-toggle button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+  .timeline { margin-top: 2.6rem; position: relative; padding-left: 1.7rem; }
+  .timeline::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: linear-gradient(var(--accent), var(--line)); border-radius: 2px; }
+  .tl-step { position: relative; padding-bottom: 1.9rem; }
+  .tl-step:last-child { padding-bottom: 0; }
+  .tl-step::before { content: ""; position: absolute; left: -1.7rem; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 3px solid var(--accent); }
+  .tl-step.flag::before { border-color: var(--warning); }
+  .tl-date { font-family: var(--mono); font-size: 0.72rem; color: var(--muted-2); letter-spacing: 0.03em; }
+  .tl-step h3 { font-family: var(--body); font-weight: 600; font-size: 1.04rem; letter-spacing: 0; margin-top: 0.2rem; }
+  .tl-step p { color: var(--muted); font-size: 0.93rem; margin-top: 0.3rem; max-width: 60ch; }
+  .tl-step p.prov-only { display: flex; gap: 0.5rem; align-items: baseline; }
+  .tl-tag { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.04em; padding: 0.1rem 0.45rem; border-radius: 20px; vertical-align: middle; margin-left: 0.5rem; }
+  .tag-prov { background: var(--accent-light); color: var(--accent-700); }
+  .tag-hidden { background: var(--bg-tint-2); color: var(--muted-2); }
+  .hidden-for-patient { display: none; }
+  body[data-role="patient"] .prov-detail { display: none; }
+  body[data-role="patient"] .patient-detail { display: block; }
+  .patient-detail { display: none; }
+
+  /* ---------- Changes over time ---------- */
+  .changes-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(1.6rem, 4vw, 3.4rem); margin-top: 3rem; align-items: start; }
+  @media (max-width: 880px) { .changes-grid { grid-template-columns: 1fr; } }
+  .chain { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.1rem 1.2rem; }
+  .chain + .chain { margin-top: 1rem; }
+  .chain .ctitle { display: flex; align-items: center; justify-content: space-between; }
+  .chain .ctitle .name { font-weight: 600; font-size: 0.98rem; }
+  .chain .ctitle .count { font-family: var(--mono); font-size: 0.68rem; background: var(--accent-light); color: var(--accent-700); padding: 0.12rem 0.5rem; border-radius: 20px; }
+  .chain .steps { margin-top: 0.9rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  .chain .step { display: flex; gap: 0.7rem; align-items: baseline; padding-left: 0.7rem; border-left: 2px solid var(--line); }
+  .chain .step.active { border-left-color: var(--success); }
+  .chain .step .d { font-family: var(--mono); font-size: 0.68rem; color: var(--muted-2); flex: none; width: 4.6rem; }
+  .chain .step .v { font-size: 0.88rem; }
+  .chain .step.old .v { color: var(--muted-2); text-decoration: line-through; }
+  .chain .step.active .v { color: var(--ink); font-weight: 600; }
+  .chain .step.active .v::after { content: " · current"; font-family: var(--mono); font-weight: 400; font-size: 0.68rem; color: var(--success); text-decoration: none; }
+
+  .changes-copy h3 { font-family: var(--body); font-weight: 600; font-size: 1.2rem; letter-spacing: 0; }
+  .changes-copy p { color: var(--muted); margin-top: 0.9rem; }
+  .changes-copy .pill { display: inline-flex; align-items: center; gap: 0.45rem; font-family: var(--mono); font-size: 0.72rem; color: var(--accent-700); background: var(--accent-light); padding: 0.3rem 0.6rem; border-radius: 8px; margin-top: 1.3rem; }
+
+  /* ---------- Why / value ---------- */
+  .value-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 3rem; }
+  @media (max-width: 880px) { .value-grid { grid-template-columns: 1fr; } }
+  .value { padding: 1.5rem 1.5rem 1.7rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+  .value .vk { font-family: var(--display); font-size: 2rem; font-weight: 600; color: var(--accent); line-height: 1; }
+  .value h3 { font-family: var(--body); font-weight: 600; font-size: 1.05rem; letter-spacing: 0; margin-top: 0.8rem; }
+  .value p { color: var(--muted); font-size: 0.93rem; margin-top: 0.5rem; }
+
+  /* ---------- Final CTA ---------- */
+  .cta { background: var(--ink-deep); color: #fff; border-radius: 0; }
+  .cta .wrap { text-align: center; }
+  .cta h2 { font-size: clamp(2rem, 4vw, 3.1rem); color: #fff; max-width: 18ch; margin: 0 auto; }
+  .cta h2 em { font-style: italic; color: #93b4fb; font-weight: 400; }
+  .cta p { color: #94a3b8; margin: 1.2rem auto 0; max-width: 52ch; }
+  .cta .hero-cta { justify-content: center; margin-top: 2.2rem; }
+  .cta .btn-ghost { color: #fff; border-color: rgba(148,163,184,.35); }
+  .cta .btn-ghost:hover { background: rgba(255,255,255,.06); }
+
+  footer.foot { padding: 2.2rem 0; border-top: 1px solid var(--line-soft); }
+  footer.foot .wrap { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+  footer.foot .muted { color: var(--muted-2); font-size: 0.85rem; }
+  footer.foot .built { font-family: var(--mono); font-size: 0.72rem; color: var(--muted-2); }
+
+  /* ---------- Reveal animation ---------- */
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s cubic-bezier(.2,.6,.2,1), transform .6s cubic-bezier(.2,.6,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .pulse-anim { animation: none !important; }
+  }
+  .pulse-anim { animation: beat 2.4s ease-in-out infinite; transform-origin: center; }
+  @keyframes beat { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+</style>
+</head>
+<body data-role="provider">
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="MedMemory home">
+      <svg class="pulse" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path class="pulse-anim" d="M2 12h4l2.5-7 4 14 2.5-7H22" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      MedMemory
+      <span class="by">Powered by XTrace</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a class="navlink" href="#problem">The problem</a>
+      <a class="navlink" href="#engine">How XTrace works</a>
+      <a class="navlink" href="#journey">User journey</a>
+      <a class="btn btn-primary" href="/">Launch the live app <span class="arrow" aria-hidden="true">→</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="reveal">
+        <span class="eyebrow">Clinical memory infrastructure</span>
+        <h1>A patient's story spans years.<br>It should fit in <em>one answer.</em></h1>
+        <p class="lead">MedMemory turns fragmented clinical notes into structured, time-aware patient memory with XTrace, then answers any question, for providers and patients alike, with citations and safety flags drawn from the whole record.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="/">Launch the live app <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#journey">Walk the user journey</a>
+        </div>
+        <div class="hero-meta">
+          <div class="stat"><div class="n">12</div><div class="l">encounters, 18 months</div></div>
+          <div class="stat"><div class="n">1</div><div class="l">question, cited answer</div></div>
+          <div class="stat"><div class="n">2</div><div class="l">roles, one record</div></div>
+        </div>
+      </div>
+
+      <div class="reveal" aria-hidden="false">
+        <div class="qcard" role="img" aria-label="Example: a provider asks whether ibuprofen is safe; MedMemory flags the patient's hypertension and losartan and cites the source records.">
+          <div class="qhead">
+            <span class="dot live"></span><span class="dot"></span><span class="dot"></span>
+            <span class="title">medmemory · provider view</span>
+          </div>
+          <div class="qbody">
+            <div class="bubble user">Is ibuprofen safe for this patient?</div>
+            <div class="bubble ai">
+              <span class="flag">⚠ Use with caution.</span> This patient has <b>Stage 1 hypertension</b> managed with <b>losartan</b>. Prolonged NSAID use can raise blood pressure and blunt the ARB. Urgent Care already advised transitioning to acetaminophen after the acute phase.
+              <div class="src">
+                <div class="row"><span class="pct">[94%]</span> 2025-04-10 · NSAID caution noted, HTN on losartan <span class="cat">care-plan</span></div>
+                <div class="row"><span class="pct">[88%]</span> 2024-03-15 · switched to losartan 50mg <span class="cat">medications</span></div>
+                <div class="row"><span class="pct">[81%]</span> 2025-01-15 · BP 125/78, well-controlled <span class="cat">vital-signs</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section id="problem" class="band-tint">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">The pain point</span>
+        <h2>Care is continuous. The record isn't.</h2>
+        <p class="lead">A patient's history is scattered across visits, departments, and years of free-text notes. The fact that keeps someone safe is usually buried in an encounter nobody reopens.</p>
+      </div>
+
+      <div class="prob-grid">
+        <div class="prob-list reveal">
+          <div class="prob-item">
+            <span class="mk" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div>
+              <h3>Answers are buried across encounters</h3>
+              <p>"Is this drug safe?" depends on a note written eight months ago in a different department. No one has time to re-read 18 months of charts.</p>
+            </div>
+          </div>
+          <div class="prob-item">
+            <span class="mk" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div>
+              <h3>Stale facts look current</h3>
+              <p>An old blood pressure, a discontinued medication, a superseded dose: outdated data sits beside live data with nothing to tell them apart.</p>
+            </div>
+          </div>
+          <div class="prob-item">
+            <span class="mk" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div>
+              <h3>Patients can't read their own chart</h3>
+              <p>The record is written for clinicians. Patients are left guessing what their results mean, and which notes were never meant for them.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="notes-stack reveal" aria-hidden="true">
+          <div class="note-paper">
+            <span class="ph">[Office Visit · 2024-02-22]</span><br>
+            BP 145/90. Start <span class="buried">lisinopril 10mg</span> daily.<br>Continue lifestyle modifications…
+          </div>
+          <div class="note-paper">
+            <span class="ph">[Phone Triage · 2024-03-15]</span><br>
+            Persistent dry cough since lisinopril.<br>D/C lisinopril → <span class="buried">losartan 50mg</span>…
+          </div>
+          <div class="note-paper">
+            <span class="ph">[Urgent Care · 2025-04-10]</span><br>
+            Ankle sprain. Ibuprofen PRN.<br><span class="buried">NOTE: HTN on losartan — avoid prolonged NSAID.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOLUTION (brief framing) -->
+  <section id="solution">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">What MedMemory is</span>
+        <h2>One memory of the patient. Spoken in the listener's language.</h2>
+        <p class="lead">Providers ask in clinical terms and get cited, structured answers with proactive safety flags. Patients ask in plain language and see only what's theirs to see. Both views are derived from the same living memory, never a hand-maintained summary.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENGINE: how XTrace powers it -->
+  <section id="engine" class="engine">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">The engine: XTrace</span>
+        <h2>How we actually use XTrace</h2>
+        <p class="section-head-p lead">XTrace is the memory layer doing the heavy lifting. Raw notes go in; structured, de-duplicated, time-aware memory comes out, ready to retrieve. Claude only writes the final sentence.</p>
+      </div>
+
+      <div class="pipeline">
+        <div class="stage reveal">
+          <div class="n">01 / ingest</div>
+          <h3>Raw notes in</h3>
+          <p>Each encounter, clinical notes, labs, phone triage, patient messages, is sent as-is. No manual parsing.</p>
+          <span class="api">memories.ingest({ messages, user_id, conv_id, metadata })</span>
+        </div>
+        <div class="stage reveal">
+          <div class="n">02 / extract</div>
+          <h3>Structured memory out</h3>
+          <p>XTrace returns typed memories: <b>facts</b>, grouped <b>episodes</b>, and rolled-up <b>artifacts</b>, each auto-categorized.</p>
+          <span class="api">memories_created · type: fact | episode | artifact</span>
+        </div>
+        <div class="stage reveal">
+          <div class="n">03 / reconcile</div>
+          <h3>Change tracking</h3>
+          <p>New facts supersede old ones. BP, A1C, and med doses link into chains; stale facts stop surfacing.</p>
+          <span class="api">memories_superseded_by</span>
+        </div>
+        <div class="stage reveal">
+          <div class="n">04 / retrieve</div>
+          <h3>Semantic search + context</h3>
+          <p>One call finds the relevant memories and hands back a prompt-ready context block. No chunk-stitching by hand.</p>
+          <span class="api">memories.retrieve({ query, filters, include: ["context_prompt"] })</span>
+        </div>
+        <div class="stage reveal">
+          <div class="n">05 / govern</div>
+          <h3>Role-aware access</h3>
+          <p>Metadata filters enforce PHI visibility, so patient queries never touch provider-only notes.</p>
+          <span class="api">filters: { visibility: { $ne: "provider_only" } }</span>
+        </div>
+      </div>
+
+      <div class="engine-note reveal">
+        <span class="badge">also live</span>
+        <p>The dashboard, medications, labs, problems, and the care timeline, is derived straight from <code>memories.list({ user_id, type })</code>. Editing or retracting a record is <code>memories.update()</code> / <code>memories.delete()</code>. Nothing is hard-coded; the UI is a view over XTrace.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOURNEY -->
+  <section id="journey" class="band-tint">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">The user journey</span>
+        <h2>Maria Santos, 18 months of care</h2>
+        <p class="lead">Hypertension and prediabetes, managed across primary care, endocrinology, and urgent care. Watch the same record answer to two different people. Toggle the role:</p>
+      </div>
+
+      <div class="reveal">
+        <div class="role-toggle" role="group" aria-label="Choose a viewer role">
+          <button type="button" data-role-btn="provider" aria-pressed="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 2v4M8 6a4 4 0 0 0 8 0V2m-4 12v3a4 4 0 0 0 8 0v-1m0 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Provider
+          </button>
+          <button type="button" data-role-btn="patient" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Patient
+          </button>
+        </div>
+      </div>
+
+      <div class="timeline reveal" aria-live="polite">
+        <div class="tl-step">
+          <div class="tl-date">Jan 2024 · Initial visit</div>
+          <h3>Fatigue and an elevated blood pressure</h3>
+          <p class="prov-detail">BP 148/92, BMI 27.2. Stage 1 hypertension. Labs ordered; lifestyle trial before medication.</p>
+          <p class="patient-detail">Your doctor noticed your blood pressure was a little high and ordered some lab tests to learn more.</p>
+        </div>
+        <div class="tl-step">
+          <div class="tl-date">Feb 2024 · Follow-up</div>
+          <h3>Starting blood-pressure medication</h3>
+          <p class="prov-detail">BP not at goal despite DASH diet. Start lisinopril 10mg daily.</p>
+          <p class="patient-detail">Your blood pressure was still high, so your doctor started you on a medication to help bring it down.</p>
+        </div>
+        <div class="tl-step flag">
+          <div class="tl-date">Mar 2024 · Phone triage</div>
+          <h3>A side effect, caught and corrected</h3>
+          <p class="prov-detail">Persistent dry cough, likely ACE-inhibitor induced. Discontinue lisinopril, switch to losartan 50mg (ARB).</p>
+          <p class="patient-detail">The first medication gave you a dry cough, so your doctor switched you to a different one that doesn't cause that.</p>
+        </div>
+        <div class="tl-step">
+          <div class="tl-date">Jun 2024 · Referral
+            <span class="tl-tag tag-prov prov-detail">provider-only</span>
+            <span class="tl-tag tag-hidden patient-detail">hidden from you</span>
+          </div>
+          <h3 class="prov-detail">Referral to endocrinology (Dr. Patel)</h3>
+          <h3 class="patient-detail">A note your care team kept internal</h3>
+          <p class="prov-detail">Referring for prediabetes co-management. A1C peaked 5.9%, family history of T2DM.</p>
+          <p class="patient-detail">Some notes between your doctors aren't shown here. Your care team manages those directly, and MedMemory keeps them out of your view automatically.</p>
+        </div>
+        <div class="tl-step">
+          <div class="tl-date">Jan 2025 · Annual physical</div>
+          <h3>Dialing the dose down</h3>
+          <p class="prov-detail">BP 125/78, A1C 5.4, CK normal. Mild metformin-related aches: reduce metformin to 250mg, add CoQ10 200mg.</p>
+          <p class="patient-detail">Things are going well. Your doctor lowered one of your medication doses and added a supplement to help with the muscle aches you mentioned.</p>
+        </div>
+        <div class="tl-step flag">
+          <div class="tl-date">Apr 2025 · Urgent care</div>
+          <h3>The safety flag that pays off later</h3>
+          <p class="prov-detail">Grade 1 ankle sprain. Ibuprofen PRN, but flagged: HTN on losartan, avoid prolonged NSAID, transition to acetaminophen.</p>
+          <p class="patient-detail">You sprained your ankle. Because of your blood pressure, your care team noted you shouldn't use ibuprofen for long, and to switch to acetaminophen.</p>
+        </div>
+        <div class="tl-step">
+          <div class="tl-date">Jun 2025 · Endocrinology</div>
+          <h3>Prediabetes in remission</h3>
+          <p class="prov-detail">A1C 5.3, fasting glucose 89. Excellent response; metformin taper planned if next A1C holds.</p>
+          <p class="patient-detail">Great news, your blood sugar is back in a healthy range, and you may be able to stop one medication soon.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHANGES OVER TIME -->
+  <section id="changes">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">Why time-aware memory matters</span>
+        <h2>It remembers what changed, not just what's true now.</h2>
+      </div>
+
+      <div class="changes-grid">
+        <div class="reveal">
+          <div class="chain">
+            <div class="ctitle"><span class="name">Blood pressure</span><span class="count">4 changes</span></div>
+            <div class="steps">
+              <div class="step old"><span class="d">Jan '24</span><span class="v">148 / 92</span></div>
+              <div class="step old"><span class="d">Feb '24</span><span class="v">145 / 90</span></div>
+              <div class="step old"><span class="d">Apr '24</span><span class="v">132 / 84</span></div>
+              <div class="step old"><span class="d">Sep '24</span><span class="v">128 / 80</span></div>
+              <div class="step active"><span class="d">Jan '25</span><span class="v">125 / 78</span></div>
+            </div>
+          </div>
+          <div class="chain">
+            <div class="ctitle"><span class="name">HbA1c (blood sugar)</span><span class="count">4 changes</span></div>
+            <div class="steps">
+              <div class="step old"><span class="d">Jan '24</span><span class="v">5.9%</span></div>
+              <div class="step old"><span class="d">Apr '24</span><span class="v">5.7%</span></div>
+              <div class="step old"><span class="d">Sep '24</span><span class="v">5.5%</span></div>
+              <div class="step old"><span class="d">Jan '25</span><span class="v">5.4%</span></div>
+              <div class="step active"><span class="d">Jun '25</span><span class="v">5.3%</span></div>
+            </div>
+          </div>
+          <div class="chain">
+            <div class="ctitle"><span class="name">Blood-pressure medication</span><span class="count">1 change</span></div>
+            <div class="steps">
+              <div class="step old"><span class="d">Feb '24</span><span class="v">lisinopril 10mg</span></div>
+              <div class="step active"><span class="d">Mar '24</span><span class="v">losartan 50mg</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="changes-copy reveal">
+          <h3>Supersession, handled by XTrace.</h3>
+          <p>When a newer fact contradicts an older one, XTrace links them into a chain and marks the earlier value superseded. Retrieval and the dashboard show only the current value, while the full history stays one click away.</p>
+          <p>That's what lets the ibuprofen question resolve correctly: the system knows losartan is the <em>current</em> medication and lisinopril was discontinued for cough, not by accident.</p>
+          <span class="pill" aria-hidden="true">memories_superseded_by → chain</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VALUE -->
+  <section id="why" class="band-tint">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow">The real problem, solved</span>
+        <h2>Not a chatbot on a PDF. Clinical memory.</h2>
+        <p class="lead">The difference is persistence, structure, and time. MedMemory reasons across the whole patient, not a single document.</p>
+      </div>
+      <div class="value-grid">
+        <div class="value reveal">
+          <div class="vk">①</div>
+          <h3>Continuity of care</h3>
+          <p>Every provider inherits the full, reconciled history, no re-reading charts, no missed context between departments.</p>
+        </div>
+        <div class="value reveal">
+          <div class="vk">②</div>
+          <h3>Safety by default</h3>
+          <p>Cross-encounter reasoning surfaces contraindications, like NSAIDs against managed hypertension, before they become harm.</p>
+        </div>
+        <div class="value reveal">
+          <div class="vk">③</div>
+          <h3>Patients included</h3>
+          <p>The same memory speaks plainly to patients and hides what isn't theirs, governed by metadata, not a second copy of the record.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="cta">
+    <div class="wrap">
+      <h2 class="reveal">See the memory <em>answer</em> for itself.</h2>
+      <p class="reveal">Load the demo patient, switch between provider and patient, and ask anything across 18 months of care.</p>
+      <div class="hero-cta reveal">
+        <a class="btn btn-primary" href="/">Launch the live app <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#engine">Re-read how XTrace works</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span class="muted">MedMemory — clinical memory portal</span>
+    <span class="built">Powered by XTrace · answers by Claude</span>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal (guarded for reduced motion)
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var els = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+    if (reduce || !('IntersectionObserver' in window)) {
+      els.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    els.forEach(function (el) { io.observe(el); });
+  })();
+
+  // Role toggle for the journey section
+  (function () {
+    var btns = document.querySelectorAll('[data-role-btn]');
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var role = b.getAttribute('data-role-btn');
+        document.body.setAttribute('data-role', role);
+        btns.forEach(function (x) {
+          x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+        });
+      });
+    });
+  })();
+</script>
+</body>
+</html>
